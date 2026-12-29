@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'appwrite/appwrite_client.dart';
 import 'data/even_database.dart';
 import 'data/even_repository.dart';
 import 'domain/models.dart';
@@ -611,6 +612,21 @@ class _EvenHomeState extends State<EvenHome> {
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Settlement recorded.')));
   }
+  Future<void> _testAppwriteConnection() async {
+    try {
+      final response = await AppwriteClient.instance.ping();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Appwrite connection successful: $response')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Appwrite connection failed: $error')),
+      );
+    }
+  }
+
   Widget _settingsPage() => ListView(padding: const EdgeInsets.all(22), children: [
     const SizedBox(height: 8),
     Text('Settings', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.8)),
@@ -622,6 +638,7 @@ class _EvenHomeState extends State<EvenHome> {
     _settingTile(Icons.palette_outlined, 'Appearance', switch (widget.themeMode) { ThemeMode.light => 'Light', ThemeMode.dark => 'Dark', ThemeMode.system => 'System default' }, _chooseAppearance),
     _settingTile(Icons.lock_outline_rounded, 'Privacy & security', 'Local data on this device', () => _showSettingInfo('Privacy & security', 'Your expenses are stored locally on this device. Cloud accounts and biometric app lock are not configured in this build.')),
     _settingTile(Icons.cloud_outlined, 'Cloud sync', 'Not connected', () => _showSettingInfo('Cloud sync', 'Cloud sync needs a configured backend, account sign-in and security rules. It is not active, and your data is not being uploaded.')),
+    _settingTile(Icons.cloud_done_outlined, 'Appwrite connection', 'Tap to test project connectivity', _testAppwriteConnection),
     _settingTile(Icons.info_outline_rounded, 'About EVEN', 'Version 1.0.0 · Built for clarity', () => showAboutDialog(context: context, applicationName: 'EVEN', applicationVersion: '1.0.0', applicationLegalese: 'Split expenses. Settle simply.')),
   ]);
 
